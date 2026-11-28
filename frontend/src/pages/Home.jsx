@@ -122,7 +122,7 @@ const Hero = () => {
             </div>
 
             {/* Floating resource card */}
-            <div className="absolute -left-5 top-12 rounded-xl border border-slate-100 bg-white p-4 shadow-lg sm:-left-10">
+            <div className="absolute left-0 top-12 rounded-xl border border-slate-100 bg-white p-4 shadow-lg sm:-left-10">
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
                   <BookOpen size={23} />
@@ -138,7 +138,7 @@ const Hero = () => {
               </div>
             </div>
 
-            <div className="absolute -right-3 bottom-12 rounded-xl border border-slate-100 bg-white p-4 shadow-lg sm:-right-8">
+            <div className="absolute right-0 bottom-12 rounded-xl border border-slate-100 bg-white p-4 shadow-lg sm:-right-8">
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-red-50 p-2 text-red-500">
                   <FileText size={23} />

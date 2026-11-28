@@ -1,4 +1,3 @@
-
 import {
   BookOpen,
   NotebookPen,
@@ -8,11 +7,15 @@ import {
   Users,
   GraduationCap,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Search,
   Lightbulb,
   Heart,
+  Video,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
 
 const resources = [
   {
@@ -20,29 +23,32 @@ const resources = [
     title: "Subject Syllabus",
     description:
       "Access subject-wise syllabus PDFs to understand your curriculum and plan your studies.",
-    color: "bg-blue-50 text-blue-600",
   },
   {
     icon: NotebookPen,
     title: "Study Notes",
     description:
       "Find organized study materials and unit-wise notes for your subjects.",
-    color: "bg-purple-50 text-purple-600",
   },
   {
     icon: FileText,
     title: "Previous Year Papers",
     description:
       "Practice with previous-year question papers and understand examination patterns.",
-    color: "bg-orange-50 text-orange-600",
   },
   {
-    icon: "Youtube",
+    icon: Video,
     title: "Video Lectures",
     description:
       "Explore curated YouTube lectures and additional learning resources.",
-    color: "bg-red-50 text-red-600",
   },
+];
+
+const resourceCardColors = [
+  "from-blue-600 to-indigo-700",
+  "from-violet-600 to-purple-700",
+  "from-orange-500 to-rose-600",
+  "from-red-500 to-pink-600",
 ];
 
 const values = [
@@ -73,6 +79,25 @@ const values = [
 ];
 
 export default function About() {
+  const [activeResource, setActiveResource] = useState(0);
+  const [activeValue, setActiveValue] = useState(0);
+
+  const showPreviousResource = () => {
+    setActiveResource((current) => (current - 1 + resources.length) % resources.length);
+  };
+
+  const showNextResource = () => {
+    setActiveResource((current) => (current + 1) % resources.length);
+  };
+
+  const showPreviousValue = () => {
+    setActiveValue((current) => (current - 1 + values.length) % values.length);
+  };
+
+  const showNextValue = () => {
+    setActiveValue((current) => (current + 1) % values.length);
+  };
+
   return (
     <main className="bg-white">
 
@@ -188,31 +213,93 @@ export default function About() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mx-auto mt-12 max-w-5xl">
+            <div
+              className="perspective-distant relative h-[25rem] overflow-hidden sm:h-76"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Academic resources"
+            >
+              {resources.map((resource, index) => {
+                const Icon = resource.icon;
+                let offset = (index - activeResource + resources.length) % resources.length;
+                if (offset > resources.length / 2) offset -= resources.length;
+                const distance = Math.abs(offset);
+                const isActive = index === activeResource;
 
-            {resources.map((resource) => {
-              const Icon = resource.icon;
+                return (
+                  <button
+                    key={resource.title}
+                    type="button"
+                    onClick={() => setActiveResource(index)}
+                    tabIndex={isActive ? 0 : -1}
+                    aria-hidden={!isActive}
+                    aria-label={`${resource.title}${isActive ? ", current slide" : ""}`}
+                    className={`absolute inset-y-0 left-0 right-0 mx-auto flex h-full w-[88%] max-w-lg flex-col items-start rounded-3xl bg-linear-to-br ${resourceCardColors[index]} p-5 text-left text-white shadow-xl shadow-slate-900/15 transition-[transform,opacity,box-shadow] duration-500 ease-out motion-reduce:transition-none sm:w-2/3 sm:p-9`}
+                    style={{
+                      zIndex: resources.length - distance,
+                      opacity: distance > 1 ? 0.2 : distance === 1 ? 0.75 : 1,
+                      pointerEvents: distance > 1 ? "none" : "auto",
+                      transform: `translate3d(${offset * 18}vw, 0, ${-distance * 90}px) rotateY(${offset * -34}deg) scale(${1 - distance * 0.1})`,
+                      transformOrigin: "center center",
+                      backfaceVisibility: "hidden",
+                    }}
+                  >
+                    <span className="mb-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
+                      <Icon size={29} aria-hidden="true" />
+                    </span>
+                    <span className="text-sm font-semibold uppercase tracking-[0.18em] text-white/75">
+                      Campus Resource Hub
+                    </span>
+                    <span className="mt-2 text-2xl font-bold sm:text-3xl">
+                      {resource.title}
+                    </span>
+                    <span className="mt-3 max-w-md text-sm leading-6 text-white/85 sm:text-base sm:leading-7">
+                      {resource.description}
+                    </span>
+                    <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold">
+                      Resource {String(index + 1).padStart(2, "0")}
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-              return (
-                <div
-                  key={resource.title}
-                  className="rounded-2xl border border-slate-100 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl ${resource.color}`}>
-                    <Icon size={25} />
-                  </div>
+            <div className="mt-8 flex items-center justify-center gap-5">
+              <button
+                type="button"
+                onClick={showPreviousResource}
+                aria-label="Previous resource"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                <ChevronLeft size={21} aria-hidden="true" />
+              </button>
 
-                  <h3 className="text-lg font-bold text-slate-800">
-                    {resource.title}
-                  </h3>
+              <div className="flex items-center gap-2" role="group" aria-label="Choose a resource">
+                {resources.map((resource, index) => (
+                  <button
+                    key={resource.title}
+                    type="button"
+                    onClick={() => setActiveResource(index)}
+                    aria-label={`Show ${resource.title}`}
+                    aria-current={index === activeResource ? "true" : undefined}
+                    className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                      index === activeResource ? "w-8 bg-blue-600" : "w-2.5 bg-slate-300 hover:bg-slate-400"
+                    }`}
+                  />
+                ))}
+              </div>
 
-                  <p className="mt-3 text-sm leading-7 text-slate-500">
-                    {resource.description}
-                  </p>
-                </div>
-              );
-            })}
-
+              <button
+                type="button"
+                onClick={showNextResource}
+                aria-label="Next resource"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                <ChevronRight size={21} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -276,30 +363,86 @@ export default function About() {
             </h2>
           </div>
 
-          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mx-auto mt-12 max-w-5xl">
+            <div
+              className="perspective-distant relative h-80 overflow-hidden sm:h-72"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Our core values"
+            >
+              {values.map((value, index) => {
+                const Icon = value.icon;
+                let offset = (index - activeValue + values.length) % values.length;
+                if (offset > values.length / 2) offset -= values.length;
+                const distance = Math.abs(offset);
+                const isActive = index === activeValue;
 
-            {values.map((value) => {
-              const Icon = value.icon;
+                return (
+                  <button
+                    key={value.title}
+                    type="button"
+                    onClick={() => setActiveValue(index)}
+                    tabIndex={isActive ? 0 : -1}
+                    aria-hidden={!isActive}
+                    aria-label={`${value.title}${isActive ? ", current slide" : ""}`}
+                    className="absolute inset-y-0 left-0 right-0 mx-auto flex h-full w-[88%] max-w-lg flex-col items-center justify-center rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-xl shadow-slate-900/10 transition-[transform,opacity,box-shadow] duration-500 ease-out motion-reduce:transition-none sm:w-2/3 sm:p-9"
+                    style={{
+                      zIndex: values.length - distance,
+                      opacity: distance > 1 ? 0.2 : distance === 1 ? 0.7 : 1,
+                      pointerEvents: distance > 1 ? "none" : "auto",
+                      transform: `translate3d(${offset * 18}vw, 0, ${-distance * 90}px) rotateY(${offset * -34}deg) scale(${1 - distance * 0.1})`,
+                      transformOrigin: "center center",
+                      backfaceVisibility: "hidden",
+                    }}
+                  >
+                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                      <Icon size={30} aria-hidden="true" />
+                    </span>
+                    <span className="mt-6 text-2xl font-bold text-slate-900 sm:text-3xl">
+                      {value.title}
+                    </span>
+                    <span className="mt-3 max-w-md text-sm leading-7 text-slate-600 sm:text-base">
+                      {value.description}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-              return (
-                <div key={value.title} className="text-center">
+            <div className="mt-8 flex items-center justify-center gap-5">
+              <button
+                type="button"
+                onClick={showPreviousValue}
+                aria-label="Previous core value"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                <ChevronLeft size={21} aria-hidden="true" />
+              </button>
 
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
-                    <Icon size={27} />
-                  </div>
+              <div className="flex items-center gap-2" role="group" aria-label="Choose a core value">
+                {values.map((value, index) => (
+                  <button
+                    key={value.title}
+                    type="button"
+                    onClick={() => setActiveValue(index)}
+                    aria-label={`Show ${value.title}`}
+                    aria-current={index === activeValue ? "true" : undefined}
+                    className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                      index === activeValue ? "w-8 bg-blue-600" : "w-2.5 bg-slate-300 hover:bg-slate-400"
+                    }`}
+                  />
+                ))}
+              </div>
 
-                  <h3 className="mt-5 font-bold text-slate-800">
-                    {value.title}
-                  </h3>
-
-                  <p className="mt-2 text-sm leading-7 text-slate-500">
-                    {value.description}
-                  </p>
-
-                </div>
-              );
-            })}
-
+              <button
+                type="button"
+                onClick={showNextValue}
+                aria-label="Next core value"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                <ChevronRight size={21} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </section>

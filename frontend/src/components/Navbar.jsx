@@ -12,11 +12,12 @@ function Navbar() {
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <header className="animate-[navbar-enter_500ms_cubic-bezier(0.2,0.75,0.3,1)_both] sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 shadow-sm shadow-slate-900/3 backdrop-blur-xl motion-reduce:animate-none">
-      <nav
-        aria-label="Main navigation"
-        className="mx-auto flex min-h-18 max-w-8xl items-center justify-between px-5 py-3 sm:px-8 lg:px-10"
-      >
+    <>
+      <header className="animate-[navbar-enter_500ms_cubic-bezier(0.2,0.75,0.3,1)_both] sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 shadow-sm shadow-slate-900/3 backdrop-blur-xl motion-reduce:animate-none">
+        <nav
+          aria-label="Main navigation"
+          className="mx-auto flex min-h-18 max-w-8xl items-center justify-between px-5 py-3 sm:px-8 lg:px-10"
+        >
         <NavLink
           to="/"
           end
@@ -69,15 +70,22 @@ function Navbar() {
         >
           {menuOpen ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
         </button>
-      </nav>
+        </nav>
+      </header>
 
       <div
         id="mobile-navigation"
         aria-hidden={!menuOpen}
         inert={!menuOpen}
-        className={`mobile-menu motion-reduce:transition-none md:hidden ${menuOpen ? 'mobile-menu-open' : ''}`}
+        className={`mobile-menu md:hidden ${menuOpen ? 'mobile-menu-open' : ''}`}
       >
-        <div className="overflow-hidden">
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={closeMenu}
+          className="mobile-menu-backdrop"
+        />
+        <div className="mobile-menu-panel">
           <div className="flex flex-col gap-1 border-t border-slate-100 px-5 pb-5 pt-3 sm:px-8">
             <NavLink
               to="/"
@@ -111,7 +119,7 @@ function Navbar() {
           </div>
         </div>
       </div>
-    </header>
+    </>
   )
 }
 
