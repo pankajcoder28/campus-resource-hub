@@ -1,19 +1,24 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import logo from '../assets/logo.png'
 
 const underlineClasses =
   "relative after:pointer-events-none after:absolute after:bottom-[0.35rem] after:left-4 after:right-4 after:h-0.5 after:rounded-full after:bg-amber-400 after:content-[''] after:origin-left after:scale-x-0 after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.75,0.3,1)] motion-reduce:after:transition-none"
 
 function Navbar() {
+  const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
 
   const closeMenu = () => setMenuOpen(false)
 
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <>
-      <header className="animate-[navbar-enter_500ms_cubic-bezier(0.2,0.75,0.3,1)_both] sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 shadow-sm shadow-slate-900/3 backdrop-blur-xl motion-reduce:animate-none">
+      <header className="animate-[navbar-enter_500ms_cubic-bezier(0.2,0.75,0.3,1)_both] sticky top-0 z-50 border-b border-slate-200/70 bg-white/50 shadow-sm shadow-slate-900/3 backdrop-blur-xl motion-reduce:animate-none">
         <nav
           aria-label="Main navigation"
           className="mx-auto flex min-h-18 max-w-8xl items-center justify-between px-5 py-3 sm:px-8 lg:px-10"
