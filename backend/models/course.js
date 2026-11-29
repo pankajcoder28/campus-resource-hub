@@ -9,14 +9,6 @@ const courseSchema = new mongoose.Schema(
       trim: true,
     },
 
-    courseCode: {
-      type: String,
-      required: [true, 'Course code is required'],
-      unique: true,
-      uppercase: true,
-      trim: true,
-    },
-
     description: {
       type: String,
       trim: true,
