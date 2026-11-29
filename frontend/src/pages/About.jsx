@@ -215,7 +215,7 @@ export default function About() {
 
           <div className="mx-auto mt-12 max-w-5xl">
             <div
-              className="perspective-distant relative h-[25rem] overflow-hidden sm:h-76"
+              className="perspective-distant relative h-100 overflow-hidden sm:h-76"
               role="region"
               aria-roledescription="carousel"
               aria-label="Academic resources"

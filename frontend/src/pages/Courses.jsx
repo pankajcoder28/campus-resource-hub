@@ -1,5 +1,5 @@
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   GraduationCap,
@@ -149,6 +149,21 @@ function ComingSoonCard({ course }) {
 
 export default function Courses() {
   const catalogueRef = useRef(null);
+  const [hasStarted, setHasStarted] = useState(false);
+
+  useEffect(() => {
+    if (!hasStarted) {
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    catalogueRef.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+  }, [hasStarted]);
 
   return (
     <main className="min-h-screen bg-white">
@@ -185,14 +200,7 @@ export default function Courses() {
           <div className="mt-10 flex justify-center">
             <button
               type="button"
-              onClick={() =>
-                catalogueRef.current?.scrollIntoView({
-                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                    ? "auto"
-                    : "smooth",
-                  block: "start",
-                })
-              }
+              onClick={() => setHasStarted(true)}
               className="courses-hero-button inline-flex items-center gap-2 rounded-full bg-blue-700 px-7 py-3.5 font-semibold text-white shadow-lg shadow-blue-700/25 transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 motion-reduce:animate-none"
             >
               Click Me

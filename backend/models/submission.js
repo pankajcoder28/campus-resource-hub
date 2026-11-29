@@ -9,8 +9,8 @@ const contributorSchema = new mongoose.Schema(
   {
     role: {
       type: String,
-      enum: ['STUDENT', 'TEACHER', 'ALUMNI', 'OTHER', ''],
-      default: '',
+      enum: ['STUDENT', 'TEACHER', 'ALUMNI', 'OTHER'],
+      default: 'STUDENT',
     },
 
     name: {

@@ -52,13 +52,13 @@ function Dashboard() {
             <LayoutDashboard aria-hidden="true" size={19} />
             Dashboard
           </Link>
-          <button
-            type="button"
+          <Link
+            to="/admin/courses/new"
             className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 lg:flex-none lg:justify-start"
           >
             <Plus aria-hidden="true" size={19} />
             Add
-          </button>
+          </Link>
         </nav>
       </aside>
 

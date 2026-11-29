@@ -2,7 +2,7 @@
 const express = require('express');
 
 const semesterController = require('../controllers/semesterController');
-const adminAuth = require('../middleware/adminAuth');
+const adminAuth = require('../middleware/adminAuthMiddleware');
 
 const router = express.Router();
 

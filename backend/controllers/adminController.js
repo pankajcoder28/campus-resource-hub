@@ -39,7 +39,7 @@ exports.login = catchAsync(async (req, res, next) => {
 
   if (!isEmailCorrect || !isPasswordCorrect) {
     return next(
-      new AppError('Incorrect email or password', 401)
+      new AppError('Invalid credentials', 401)
     );
   }
 
