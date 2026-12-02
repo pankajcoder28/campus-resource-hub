@@ -1,23 +1,38 @@
+const express = require('express');
 
-const express = require("express");
+const {
+  uploadResource,
+  getResourcesForSubject,
+  getResourceDownloadUrl,
+} = require('../controllers/resourceController');
 
 const {
   upload,
   validateFile,
-} = require("../middleware/uploadMiddleware");
+} = require('../middleware/uploadMiddleware');
 
-const {
-  uploadResource,
-} = require("../controllers/resourceController");
+const adminAuthMiddleware = require('../middleware/adminAuthMiddleware');
+const adminOriginMiddleware = require('../middleware/adminOriginMiddleware');
 
 const router = express.Router();
 
-// Upload one PDF or TXT file
 router.post(
-  "/upload",
-  upload.single("file"),
+  '/upload',
+  adminOriginMiddleware,
+  adminAuthMiddleware,
+  upload.single('file'),
   validateFile,
   uploadResource
+);
+
+router.get(
+  '/subject/:courseId/:semesterId/:subjectId',
+  getResourcesForSubject
+);
+
+router.get(
+  '/:resourceId/:category/:fileId/download',
+  getResourceDownloadUrl
 );
 
 module.exports = router;

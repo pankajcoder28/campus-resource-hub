@@ -1,61 +1,39 @@
+const crypto = require('crypto');
 
-const jwt = require('jsonwebtoken');
+const AdminSession = require('../models/adminSession');
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
 
 const adminAuthMiddleware = catchAsync(async (req, res, next) => {
-  // 1. Check JWT configuration
-  if (!process.env.JWT_SECRET) {
+  const sessionToken = req.cookies?.crh_admin_session;
+
+  if (!sessionToken) {
     return next(
-      new AppError('Authentication configuration error', 500)
+      new AppError('Admin authentication required. Please log in.', 401)
     );
   }
 
-  // 2. Extract token from Authorization header
-  const authHeader = req.headers.authorization;
+  const tokenHash = crypto
+    .createHash('sha256')
+    .update(sessionToken)
+    .digest('hex');
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  const session = await AdminSession.findOne({
+    tokenHash,
+    expiresAt: { $gt: new Date() },
+  }).select('+tokenHash');
+
+  if (!session) {
     return next(
-      new AppError('Authentication required. Please log in as admin.', 401)
+      new AppError('Your admin session is invalid or expired.', 401)
     );
   }
 
-  const token = authHeader.split(' ')[1];
-
-  if (!token) {
-    return next(
-      new AppError('Authentication token is missing.', 401)
-    );
-  }
-
-  // 3. Verify JWT
-  let decoded;
-
-  try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (error) {
-    if (
-      error.name === 'JsonWebTokenError' ||
-      error.name === 'TokenExpiredError' ||
-      error.name === 'NotBeforeError'
-    ) {
-      return next(
-        new AppError('Invalid or expired authentication token.', 401)
-      );
-    }
-
-    throw error;
-  }
-
-  // 4. Confirm admin role
-  if (decoded.role !== 'admin') {
-    return next(
-      new AppError('You are not authorized to access this resource.', 403)
-    );
-  }
-
-  // 5. Attach admin information to request
-  req.admin = decoded;
+  req.admin = {
+    email: session.adminEmail,
+    role: 'admin',
+    sessionId: session._id,
+  };
 
   next();
 });

@@ -17,12 +17,12 @@ const API_BASE_URL =
 const inputClassName =
   'mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100'
 
-async function postJson(path, body, token) {
+async function postJson(path, body) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(body),
   })
@@ -37,7 +37,6 @@ async function postJson(path, body, token) {
 
 function AddCourses() {
   const navigate = useNavigate()
-  const [token, setToken] = useState(() => localStorage.getItem('adminToken') || '')
   const [course, setCourse] = useState({
     name: '',
     description: '',
@@ -97,7 +96,6 @@ function AddCourses() {
           durationYears: Number(course.durationYears),
           totalSemesters: semesterCount,
         },
-        token,
       )
       const savedCourse = courseResult.data.course
       createdCourse = true
@@ -112,7 +110,6 @@ function AddCourses() {
             semesterNumber,
             name: `Semester ${semesterNumber}`,
           },
-          token,
         )
         const semesterId = semesterResult.data.semester._id
 
@@ -127,7 +124,7 @@ function AddCourses() {
             subjectData.subjectCode = subject.subjectCode.trim()
           }
 
-          await postJson('/subjects', subjectData, token)
+          await postJson('/subjects', subjectData)
           subjectCount += 1
         }
       }
@@ -156,10 +153,24 @@ function AddCourses() {
     }
   }
 
-  function handleLogout() {
-    localStorage.removeItem('adminToken')
-    setToken('')
-    navigate('/admin/login', { replace: true })
+  async function handleLogout() {
+    setFormError('')
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/admin/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || `Sign out failed (${response.status})`)
+      }
+
+      navigate('/admin/login', { replace: true })
+    } catch (error) {
+      setFormError(error.message)
+    }
   }
 
   return (
@@ -216,40 +227,15 @@ function AddCourses() {
                 Set up the course structure and add subjects to each semester.
               </p>
             </div>
-            {token && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              >
-                <LogOut aria-hidden="true" size={17} />
-                Sign out
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            >
+              <LogOut aria-hidden="true" size={17} />
+              Sign out
+            </button>
           </header>
-
-          {!token && (
-            <section className="mb-6 rounded-2xl border border-blue-100 bg-blue-50/70 p-5 sm:p-6">
-              <div className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700">
-                  <GraduationCap aria-hidden="true" size={20} />
-                </span>
-                <div>
-                  <h2 className="font-semibold text-slate-900">Admin sign in</h2>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">
-                    Sign in to save courses and subjects to the catalog.
-                  </p>
-                </div>
-              </div>
-              <Link
-                to="/admin/login"
-                state={{ from: '/admin/courses/new' }}
-                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              >
-                Go to admin sign in
-              </Link>
-            </section>
-          )}
 
           {notice && (
             <p role="status" className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
@@ -264,7 +250,7 @@ function AddCourses() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <fieldset
-              disabled={!token || isSaving || partialFailure}
+              disabled={isSaving || partialFailure}
               className="space-y-6 disabled:opacity-70"
             >
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/5 sm:p-7">

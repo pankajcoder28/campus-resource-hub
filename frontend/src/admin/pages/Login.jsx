@@ -21,6 +21,7 @@ function Login() {
     try {
       const response = await fetch(`${API_BASE_URL}/admin/login`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
       })
@@ -29,11 +30,7 @@ function Login() {
       if (!response.ok) {
         throw new Error(result.message || `Sign in failed (${response.status})`)
       }
-      if (!result.token) {
-        throw new Error('The server did not return an admin token.')
-      }
 
-      localStorage.setItem('adminToken', result.token)
       const requestedPath = location.state?.from
       const destination =
         typeof requestedPath === 'string' &&

@@ -1,9 +1,4 @@
-
 const mongoose = require('mongoose');
-
-// --------------------------------------------------
-// 1. Attribution Schema
-// --------------------------------------------------
 
 const attributionSchema = new mongoose.Schema(
   {
@@ -34,16 +29,11 @@ const attributionSchema = new mongoose.Schema(
   { _id: false }
 );
 
-// --------------------------------------------------
-// 2. File Material Schema
-// Used for syllabus and study resources
-// --------------------------------------------------
-
 const fileMaterialSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, 'Material title is required'],
+      required: true,
       trim: true,
     },
 
@@ -53,41 +43,49 @@ const fileMaterialSchema = new mongoose.Schema(
       default: '',
     },
 
-    fileUrl: {
-      type: String,
-      required: [true, 'File URL is required'],
-      trim: true,
-    },
-
     fileKey: {
       type: String,
-      trim: true,
-      default: '',
+      required: true,
+    },
+
+    originalName: {
+      type: String,
+      required: true,
+    },
+
+    contentType: {
+      type: String,
+      required: true,
+    },
+
+    size: {
+      type: Number,
+      required: true,
     },
 
     attribution: {
       type: attributionSchema,
       default: () => ({}),
     },
-  },
-  { timestamps: true }
-);
 
-// --------------------------------------------------
-// 3. Question Paper Schema
-// --------------------------------------------------
+    uploadedAt: {
+      type: Date,
+      default: Date.now,
+    },
+  }
+);
 
 const questionPaperSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, 'Question paper title is required'],
+      required: true,
       trim: true,
     },
 
     academicYear: {
       type: String,
-      required: [true, 'Academic year is required'],
+      required: true,
       trim: true,
     },
 
@@ -97,35 +95,43 @@ const questionPaperSchema = new mongoose.Schema(
       default: '',
     },
 
-    fileUrl: {
-      type: String,
-      required: [true, 'Question paper file URL is required'],
-      trim: true,
-    },
-
     fileKey: {
       type: String,
-      trim: true,
-      default: '',
+      required: true,
+    },
+
+    originalName: {
+      type: String,
+      required: true,
+    },
+
+    contentType: {
+      type: String,
+      required: true,
+    },
+
+    size: {
+      type: Number,
+      required: true,
     },
 
     attribution: {
       type: attributionSchema,
       default: () => ({}),
     },
-  },
-  { timestamps: true }
-);
 
-// --------------------------------------------------
-// 4. YouTube Video Schema
-// --------------------------------------------------
+    uploadedAt: {
+      type: Date,
+      default: Date.now,
+    },
+  }
+);
 
 const youtubeVideoSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, 'Video title is required'],
+      required: true,
       trim: true,
     },
 
@@ -137,7 +143,7 @@ const youtubeVideoSchema = new mongoose.Schema(
 
     youtubeUrl: {
       type: String,
-      required: [true, 'YouTube URL is required'],
+      required: true,
       trim: true,
     },
 
@@ -145,67 +151,46 @@ const youtubeVideoSchema = new mongoose.Schema(
       type: attributionSchema,
       default: () => ({}),
     },
-  },
-  { timestamps: true }
-);
 
-// --------------------------------------------------
-// 5. Main Resource Schema
-// --------------------------------------------------
+    uploadedAt: {
+      type: Date,
+      default: Date.now,
+    },
+  }
+);
 
 const resourceSchema = new mongoose.Schema(
   {
-    // Academic hierarchy
-
     course: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Course',
-      required: [true, 'Course reference is required'],
+      required: true,
     },
 
     semester: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Semester',
-      required: [true, 'Semester reference is required'],
+      required: true,
     },
 
     subject: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Subject',
-      required: [true, 'Subject reference is required'],
+      required: true,
     },
 
-    // Resource categories
+    syllabus: [fileMaterialSchema],
 
-    syllabus: {
-      type: [fileMaterialSchema],
-      default: [],
-    },
+    resources: [fileMaterialSchema],
 
-    resources: {
-      type: [fileMaterialSchema],
-      default: [],
-    },
+    questionPapers: [questionPaperSchema],
 
-    questionPapers: {
-      type: [questionPaperSchema],
-      default: [],
-    },
-
-    youtubeVideos: {
-      type: [youtubeVideoSchema],
-      default: [],
-    },
+    youtubeVideos: [youtubeVideoSchema],
   },
   {
     timestamps: true,
   }
 );
-
-// --------------------------------------------------
-// 6. Prevent duplicate Resource documents
-// for the same Course, Semester and Subject
-// --------------------------------------------------
 
 resourceSchema.index(
   {
@@ -218,10 +203,4 @@ resourceSchema.index(
   }
 );
 
-// --------------------------------------------------
-// 7. Export Model
-// --------------------------------------------------
-
-const Resource = mongoose.model('Resource', resourceSchema);
-
-module.exports = Resource;
+module.exports = mongoose.model('Resource', resourceSchema);

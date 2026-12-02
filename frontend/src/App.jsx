@@ -25,19 +25,11 @@ const API_BASE_URL =
 
 function RequireAdmin() {
   const location = useLocation()
-  const [authState, setAuthState] = useState(() =>
-    localStorage.getItem('adminToken') ? 'checking' : 'unauthenticated',
-  )
+  const [authState, setAuthState] = useState('checking')
   const [authError, setAuthError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
-    const token = localStorage.getItem('adminToken')
-
-    if (!token) {
-      return undefined
-    }
-
     const controller = new AbortController()
 
     async function verifyAdmin() {
@@ -45,13 +37,12 @@ function RequireAdmin() {
 
       try {
         const response = await fetch(`${API_BASE_URL}/admin/me`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
           signal: controller.signal,
         })
         const result = await response.json()
 
         if (response.status === 401 || response.status === 403) {
-          localStorage.removeItem('adminToken')
           setAuthState('unauthenticated')
           return
         }
@@ -93,11 +84,6 @@ function RequireAdmin() {
           <button
             type="button"
             onClick={() => {
-              if (!localStorage.getItem('adminToken')) {
-                setAuthState('unauthenticated')
-                return
-              }
-
               setAuthState('checking')
               setRetryCount((count) => count + 1)
             }}
